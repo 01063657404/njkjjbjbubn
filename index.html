@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اختبار تسريبات ٢٩ سبتمبر</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --dark: #1a3a3a;
+    --dark2: #0f2727;
+    --light: #c9a86a;
+    --light2: #e8d4a8;
+    --primary: #1a3a3a;
+    --accent: #b8935a;
+    --success: #059669;
+    --success-bg: #ecfdf5;
+    --danger: #b91c1c;
+    --danger-bg: #fef2f2;
+    --text-main: #1c2b2b;
+    --text-sub: #5f7370;
+    --border-c: #dde5e0;
+    --surface: #ffffff;
+    --bg-page: #f7f5f0;
+  }
+  body {
+    font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: var(--bg-page);
+    background-image: radial-gradient(circle at 10% 0%, #eef0e8 0%, transparent 40%), radial-gradient(circle at 90% 10%, #f3ead8 0%, transparent 40%);
+    color: var(--text-main);
+    direction: rtl;
+    padding: 20px 12px 90px;
+    min-height: 100vh;
+  }
+  .container { max-width: 760px; margin: 0 auto; }
+
+  /* Floating WhatsApp button - everywhere */
+  .float-wa {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    width: 56px; height: 56px;
+    background: #25D366;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    color: #fff;
+    text-decoration: none;
+    box-shadow: 0 6px 18px -4px rgba(37,211,102,0.6);
+    z-index: 100;
+  }
+  .float-wa:hover { transform: scale(1.06); }
+
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .home-btn {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--surface);
+    border: 1.5px solid var(--border-c);
+    padding: 9px 16px;
+    border-radius: 12px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--dark);
+    cursor: pointer;
+    font-family: inherit;
+    text-decoration: none;
+  }
+  .home-btn:hover { border-color: var(--dark); background: #f0efe8; }
+
+  .header {
+    background: linear-gradient(120deg, var(--dark2) 0%, var(--dark) 55%, #2d5555 100%);
+    color: #fff;
+    padding: 32px 24px;
+    border-radius: 20px;
+    text-align: center;
+    margin-bottom: 20px;
+    box-shadow: 0 10px 30px -8px rgba(26,58,58,0.5);
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--light);
+  }
+  .header::before { content:''; position:absolute; inset:0; background: radial-gradient(circle at 85% -10%, rgba(201,168,106,0.25), transparent 55%); }
+  .header-icon {
+    width: 56px; height: 56px;
+    background: rgba(201,168,106,0.25);
+    border: 1.5px solid var(--light);
+    border-radius: 14px;
+    display:flex; align-items:center; justify-content:center;
+    margin:0 auto 14px; font-size: 26px; position:relative;
+  }
+  .header h1 { font-size: 23px; font-weight: 800; margin-bottom: 8px; position:relative; }
+  .header p { font-size: 13px; opacity: 0.9; position:relative; line-height: 1.7; }
+  .header .divider { width: 44px; height: 2.5px; background: var(--light); border-radius: 3px; margin: 12px auto; position:relative; }
+
+  /* START / TIMER SELECT SCREEN */
+  .start-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border-c);
+    border-radius: 20px;
+    padding: 30px 26px;
+    box-shadow: 0 6px 24px -8px rgba(26,58,58,0.1);
+    margin-bottom: 20px;
+  }
+  .start-card h2 {
+    font-size: 18px; font-weight: 800; color: var(--dark); margin-bottom: 6px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .start-card .sub { font-size: 13px; color: var(--text-sub); margin-bottom: 20px; }
+  .timer-input-row {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 18px;
+    background: #f7f5f0; border: 1.5px solid var(--border-c); border-radius: 14px; padding: 16px;
+  }
+  .timer-input-row input[type=range] { flex: 1; accent-color: var(--accent); }
+  .timer-value {
+    background: var(--dark); color: var(--light2);
+    padding: 8px 16px; border-radius: 10px; font-weight: 800; font-size: 16px;
+    min-width: 90px; text-align: center;
+  }
+  .timer-presets { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+  .timer-preset {
+    padding: 8px 14px; border-radius: 10px; border: 1.5px solid var(--border-c);
+    background: var(--surface); font-size: 12.5px; font-weight: 700; color: var(--text-sub);
+    cursor: pointer; font-family: inherit;
+  }
+  .timer-preset.active { background: var(--dark); border-color: var(--dark); color: var(--light2); }
+  .start-btn {
+    width: 100%; padding: 17px;
+    background: linear-gradient(120deg, var(--dark2), var(--dark));
+    color: var(--light2);
+    border: 1.5px solid var(--light);
+    border-radius: 14px;
+    font-size: 16.5px; font-weight: 800; cursor: pointer;
+    box-shadow: 0 8px 22px -8px rgba(26,58,58,0.5);
+  }
+  .start-btn:hover { opacity: 0.92; }
+  .cat-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+  .cat-summary-item {
+    background: #f7f5f0; border: 1px solid var(--border-c); border-radius: 10px;
+    padding: 10px 12px; font-size: 12.5px; font-weight: 700; color: var(--dark);
+    display: flex; justify-content: space-between;
+  }
+  .cat-summary-item span.n { color: var(--accent); font-weight: 800; }
+
+  /* EXAM TIMER BAR */
+  .exam-timer-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--dark); color: #fff; border-radius: 14px; padding: 12px 18px;
+    margin-bottom: 16px; font-weight: 700; font-size: 14px;
+  }
+  .exam-timer-bar .time-left { color: var(--light2); font-size: 16px; font-weight: 800; }
+  .exam-timer-bar .time-left.urgent { color: #ff9b9b; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.5;} }
+
+  .progress-wrap { background: #e2ded0; height: 7px; border-radius: 6px; margin-bottom: 16px; overflow: hidden; }
+  .progress-bar { background: linear-gradient(90deg, var(--dark), var(--accent)); height: 100%; width: 0%; border-radius: 6px; transition: width .35s ease; }
+  .meta-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--text-sub); margin-bottom: 14px; font-weight: 600; }
+  .badge { background: #f0e9d8; color: var(--accent); padding: 5px 14px; border-radius: 20px; font-weight: 700; font-size: 12.5px; }
+
+  .card { background: var(--surface); border: 1.5px solid var(--border-c); border-radius: 18px; padding: 26px 24px; margin-bottom: 18px; box-shadow: 0 4px 16px -6px rgba(26,58,58,0.08); }
+  .question-text { font-size: 18px; font-weight: 700; margin-bottom: 18px; line-height: 1.75; color: var(--text-main); }
+  .options { display: grid; gap: 10px; }
+  .option-btn { display:flex; align-items:center; width:100%; text-align:right; padding: 14px 16px; border: 1.5px solid var(--border-c); border-radius: 12px; background:#fdfcf9; font-size:15.5px; cursor:pointer; transition: all .15s; font-family: inherit; color: var(--text-main); }
+  .option-btn:hover { border-color: var(--dark); background: #f0efe6; }
+  .option-btn.correct-answer { border-color: var(--success) !important; background: var(--success-bg) !important; color:#065f46 !important; }
+  .option-btn.wrong-answer { border-color: var(--danger) !important; background: var(--danger-bg) !important; color:#991b1b !important; }
+  .option-btn:disabled { cursor:default; }
+  .opt-text { flex:1; }
+  .result-icon { font-weight:800; font-size:16px; margin-left:6px; }
+  .opt-letter { color: var(--dark); font-weight:800; margin-left:8px; background: #f0e9d8; width:26px; height:26px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; font-size:13px; flex-shrink:0; }
+
+  .instant-feedback { display:none; padding:13px 16px; border-radius:12px; margin-bottom:14px; font-size:14.5px; font-weight:700; border:1.5px solid; }
+  .instant-feedback.correct { background: var(--success-bg); border-color:#a7f3d0; color:#065f46; }
+  .instant-feedback.wrong { background: var(--danger-bg); border-color:#fecaca; color:#991b1b; }
+
+  .explain-btn { width:100%; padding:13px; background: var(--surface); border:1.5px dashed var(--accent); border-radius:12px; cursor:pointer; font-size:14px; font-weight:700; color: var(--accent); margin-bottom:16px; }
+  .explain-btn:hover { background: #f5efdd; }
+  .explanation-box { display:none; padding:18px; border-radius:12px; margin-bottom:18px; font-size:14.5px; line-height:1.8; border:1.5px solid; }
+  .explanation-box.correct { background: var(--success-bg); border-color:#a7f3d0; color:#065f46; }
+  .explanation-box.wrong { background: var(--danger-bg); border-color:#fecaca; color:#991b1b; }
+  .explanation-box .verdict { font-weight:800; margin-bottom:8px; display:block; font-size:14px; }
+
+  .nav-row { display:flex; gap:10px; margin-bottom:18px; }
+  .nav-btn { flex:1; padding:13px; border:1.5px solid var(--border-c); border-radius:12px; font-size:14px; font-weight:700; cursor:pointer; background: var(--surface); color: var(--text-main); }
+  .nav-btn:hover:not(:disabled) { border-color: var(--dark); color: var(--dark); }
+  .nav-btn:disabled { background:#f0efe8; color:#c2c7c2; border-color:#eee; cursor:default; }
+  .submit-btn { width:100%; padding:16px; background: linear-gradient(120deg, var(--dark2), var(--dark)); color: var(--light2); border: 1.5px solid var(--light); border-radius:12px; font-size:16px; font-weight:800; cursor:pointer; margin-bottom:10px; box-shadow: 0 8px 20px -8px rgba(26,58,58,0.5); }
+
+  .result-card { background: var(--surface); border-radius: 20px; padding: 38px 24px 28px; text-align:center; margin-bottom:20px; box-shadow: 0 6px 24px -8px rgba(26,58,58,0.12); border:1.5px solid var(--border-c); }
+  .result-ring { width:130px; height:130px; margin:0 auto 18px; position:relative; }
+  .result-ring svg { position:absolute; inset:0; transform: rotate(-90deg); }
+  .result-ring-value { font-size:26px; font-weight:800; position:relative; display:flex; align-items:center; justify-content:center; height:100%; color: var(--dark); }
+  .result-emoji { font-size:40px; margin-bottom:4px; }
+  .result-score { font-size:17px; color: var(--text-sub); margin:4px 0 2px; font-weight:700; }
+  .result-pct { font-size:22px; margin:4px 0 10px; font-weight:800; color: var(--dark); }
+  .result-msg { font-size:14.5px; color: var(--text-sub); font-weight:600; }
+  .result-time { font-size: 13px; color: var(--accent); font-weight: 700; margin-top: 6px; }
+
+  .cat-breakdown { display: grid; gap: 10px; margin-bottom: 20px; }
+  .cat-row { background: var(--surface); border: 1px solid var(--border-c); border-radius: 12px; padding: 12px 16px; }
+  .cat-row-top { display: flex; justify-content: space-between; font-size: 13.5px; font-weight: 700; margin-bottom: 8px; }
+  .cat-row-top .cat-score { color: var(--dark); }
+  .cat-bar-wrap { background: #f0efe6; height: 6px; border-radius: 4px; overflow: hidden; }
+  .cat-bar-fill { height: 100%; background: linear-gradient(90deg, var(--dark), var(--accent)); border-radius: 4px; }
+
+  .contact-btn { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; padding:16px; color:#fff; text-decoration:none; border-radius:12px; font-weight:800; font-size:15.5px; margin-bottom:12px; box-shadow:0 6px 16px -6px rgba(0,0,0,0.2); }
+  .wa-btn { background:#25D366; }
+  .camp-btn { background: linear-gradient(120deg, var(--dark2), var(--dark)); border: 1.5px solid var(--light); }
+  .camp-price { display:inline-block; background: rgba(255,255,255,0.2); padding:2px 10px; border-radius:20px; font-size:13px; margin-right:6px; }
+  .retry-btn { width:100%; padding:13px; background: var(--surface); border:1.5px solid var(--border-c); border-radius:12px; cursor:pointer; font-size:14px; font-weight:700; color: var(--dark); margin-bottom: 10px; }
+
+  .toggle-review-btn { width:100%; padding:13px; background: var(--surface); border:1.5px solid var(--border-c); border-radius:12px; cursor:pointer; font-size:14px; font-weight:700; color: var(--dark); margin-bottom:18px; }
+  .review-list { display:none; }
+  .review-item { background: var(--surface); border: 1px solid var(--border-c); border-radius: 14px; padding: 18px; margin-bottom: 12px; }
+  .review-item .q-num { font-size: 12.5px; color: var(--text-sub); margin-bottom: 6px; font-weight: 700; }
+  .review-item .q-text { font-size: 15px; margin-bottom: 10px; font-weight: 700; color: var(--text-main); }
+  .review-item .ans-line { font-size: 13.5px; margin-bottom: 4px; font-weight: 600; }
+  .review-item .ans-line.correct { color: #059669; }
+  .review-item .ans-line.wrong { color: #b91c1c; }
+  .review-item .explain-line { font-size: 13px; color: var(--text-sub); margin-top: 8px; line-height: 1.7; border-top: 1px dashed var(--border-c); padding-top: 10px; }
+
+  .footer { text-align:center; margin-top:32px; font-size:12px; color:#8a9490; border-top:1px solid var(--border-c); padding-top:18px; font-weight:600; line-height:1.9; }
+
+  .timeup-banner { display:none; background: var(--danger-bg); border: 1.5px solid #fecaca; color:#991b1b; padding: 14px 18px; border-radius: 12px; font-weight: 800; text-align:center; margin-bottom: 16px; }
+
+  /* LOCK / PASSWORD SCREEN */
+  .lock-wrap { display:flex; align-items:center; justify-content:center; min-height: 80vh; }
+  .lock-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border-c);
+    border-radius: 20px;
+    padding: 34px 26px;
+    box-shadow: 0 6px 24px -8px rgba(26,58,58,0.12);
+    max-width: 400px;
+    width: 100%;
+    text-align: center;
+  }
+  .lock-icon {
+    width: 60px; height: 60px;
+    background: rgba(26,58,58,0.08);
+    border: 1.5px solid var(--light);
+    border-radius: 16px;
+    display:flex; align-items:center; justify-content:center;
+    margin: 0 auto 16px; font-size: 28px;
+  }
+  .lock-card h2 { font-size: 18px; font-weight: 800; color: var(--dark); margin-bottom: 8px; }
+  .lock-card p { font-size: 13.5px; color: var(--text-sub); line-height: 1.8; margin-bottom: 20px; }
+  .lock-input {
+    width: 100%; padding: 14px 16px; border: 1.5px solid var(--border-c); border-radius: 12px;
+    font-size: 16px; font-weight: 700; text-align: center; margin-bottom: 14px; font-family: inherit;
+    color: var(--text-main); letter-spacing: 2px;
+  }
+  .lock-input:focus { outline: none; border-color: var(--dark); }
+  .lock-btn {
+    width: 100%; padding: 15px;
+    background: linear-gradient(120deg, var(--dark2), var(--dark));
+    color: var(--light2);
+    border: 1.5px solid var(--light);
+    border-radius: 12px;
+    font-size: 15.5px; font-weight: 800; cursor: pointer;
+    box-shadow: 0 8px 20px -8px rgba(26,58,58,0.5);
+    margin-bottom: 12px;
+  }
+  .lock-btn:hover { opacity: 0.92; }
+  .lock-error { display:none; background: var(--danger-bg); border: 1.5px solid #fecaca; color:#991b1b; padding: 10px 14px; border-radius: 10px; font-size: 13px; font-weight: 700; margin-bottom: 14px; }
+  .lock-wa-btn {
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    width:100%; padding:14px; background:#25D366; color:#fff; text-decoration:none;
+    border-radius:12px; font-weight:800; font-size:14.5px;
+  }
+</style>
+</head>
+<body>
+
+<!-- غيّر رقم الواتساب في كل الروابط أدناه إلى رقمك -->
+<a href="https://wa.me/20XXXXXXXXXX" target="_blank" class="float-wa" title="تواصل عبر واتساب">📱</a>
+
+<div class="container">
+  <div id="appContent">
+
+  <div class="top-bar">
+    <button class="home-btn" onclick="goHome()">🏠 الرئيسية</button>
+    <a href="https://wa.me/20XXXXXXXXXX" target="_blank" class="home-btn" style="color:#25D366;border-color:#bff0d3;">📱 واتساب</a>
+  </div>
+
+  <div class="header">
+    <div class="header-icon">📝</div>
+    <h1>اختبار تسريبات ٢٩ سبتمبر</h1>
+    <div class="divider"></div>
+    <p>اختبار شامل لكل النقاط الواردة في فيديو التسريبات (شواهد نحوية، مسائل إعرابية، بلاغة واستعارات، عروض وأوزان، صرف ونسب، معاني مفردات، سيرة نبوية)</p>
+    <p>إعداد: مستر محمد سيد ومس نورهان إبراهيم</p>
+  </div>
+
+  <!-- START / TIMER SELECTION SCREEN -->
+  <div id="startView">
+    <div class="start-card">
+      <h2>⏱ حدد وقت الاختبار</h2>
+      <div class="sub">اختر المدة الزمنية المناسبة لإنهاء الاختبار (من دقيقة واحدة إلى 60 دقيقة)</div>
+
+      <div class="timer-input-row">
+        <input type="range" id="timeSlider" min="1" max="60" value="30" oninput="updateTimeDisplay()">
+        <div class="timer-value" id="timeDisplay">30 دقيقة</div>
+      </div>
+
+      <div class="timer-presets">
+        <button class="timer-preset" onclick="setPreset(5)">5 د</button>
+        <button class="timer-preset" onclick="setPreset(15)">15 د</button>
+        <button class="timer-preset active" onclick="setPreset(30)">30 د</button>
+        <button class="timer-preset" onclick="setPreset(45)">45 د</button>
+        <button class="timer-preset" onclick="setPreset(60)">60 د</button>
+      </div>
+
+      <div class="cat-summary" id="catSummary"></div>
+
+      <button class="start-btn" onclick="startExam()">🚀 ابدأ الاختبار الآن</button>
+    </div>
+  </div>
+
+  <!-- EXAM VIEW -->
+  <div id="examView" style="display:none;">
+    <div class="exam-timer-bar">
+      <span>⏱ الوقت المتبقي</span>
+      <span class="time-left" id="timeLeftDisplay">30:00</span>
+    </div>
+    <div class="timeup-banner" id="timeupBanner">⏰ انتهى الوقت المحدد! تم تصحيح إجاباتك حتى الآن تلقائياً.</div>
+
+    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="meta-row">
+      <span id="qCounter"></span>
+      <span class="badge" id="qCategory"></span>
+    </div>
+
+    <div class="card">
+      <div class="question-text" id="qText"></div>
+      <div class="options" id="qOptions"></div>
+    </div>
+
+    <div class="instant-feedback" id="instantFeedback"></div>
+
+    <button class="explain-btn" id="explainBtn" style="display:none;" onclick="toggleExplanation()">💡 عرض شرح الإجابة</button>
+    <div class="explanation-box" id="explanationBox"></div>
+
+    <div class="nav-row">
+      <button class="nav-btn" id="prevBtn" onclick="prevQuestion()">← السابق</button>
+      <button class="nav-btn" id="nextBtn" onclick="nextQuestion()">التالي →</button>
+    </div>
+
+    <button class="submit-btn" id="submitBtn" style="display:none;" onclick="submitExam()">📊 تصحيح الاختبار</button>
+  </div>
+
+  <!-- RESULT VIEW -->
+  <div id="resultView" style="display:none;">
+    <div class="result-card">
+      <div class="result-ring">
+        <svg width="130" height="130" viewBox="0 0 130 130">
+          <circle cx="65" cy="65" r="56" fill="none" stroke="#f0efe6" stroke-width="12"/>
+          <circle id="ringFill" cx="65" cy="65" r="56" fill="none" stroke="url(#ringGrad)" stroke-width="12" stroke-linecap="round" stroke-dasharray="352" stroke-dashoffset="352"/>
+          <defs><linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#1a3a3a"/><stop offset="100%" stop-color="#b8935a"/></linearGradient></defs>
+        </svg>
+        <div class="result-ring-value" id="resultRingValue">0%</div>
+      </div>
+      <div class="result-emoji" id="resultEmoji"></div>
+      <div class="result-score" id="resultScore"></div>
+      <div class="result-pct" id="resultPct"></div>
+      <div class="result-msg" id="resultMsg"></div>
+      <div class="result-time" id="resultTime"></div>
+    </div>
+
+    <div class="cat-breakdown" id="catBreakdown"></div>
+
+    <button class="toggle-review-btn" onclick="toggleReview()">📋 عرض مراجعة الإجابات</button>
+    <div class="review-list" id="reviewList"></div>
+
+    <a href="https://wa.me/20XXXXXXXXXX" target="_blank" class="contact-btn wa-btn">📱 تواصل عبر واتساب</a>
+    <a href="https://wa.me/20XXXXXXXXXX?text=رسالة%20هنا" target="_blank" class="contact-btn camp-btn">🎯 نص الزر هنا <span class="camp-price">السعر</span></a>
+
+    <button class="retry-btn" onclick="goHome()">🏠 العودة للرئيسية وإعادة المحاولة</button>
+  </div>
+
+  <div class="footer">
+    <p>مقدم من صفحة ببساطة</p>
+    <p>إعداد: مستر محمد سيد ومس نورهان إبراهيم</p>
+  </div>
+
+  </div><!-- /appContent -->
+
+</div>
+
+<script>
+const questions = [
+{ category: "شواهد نحوية", text: "في قوله تعالى (يتعاقبون فيكم ملائكة)، الشاهد فيه أن:", options: ["الواو ضمير متصل في محل رفع فاعل", "الواو حرف يدل على جمع الذكور لا محل له من الإعراب، وملائكة فاعل", "ملائكة بدل من الواو", "الواو زائدة للتوكيد"], correct: 1, explanation: "استشهد بها ابن مالك على لغة (أكلوني البراغيث)؛ إذ اعتُبرت الواو علامة جمع للمذكر لا محل لها من الإعراب، فتكون (ملائكة) فاعلًا." },
+{ category: "شواهد نحوية", text: "بيت (رأينا الغواني الشيبَ لاح بعارضي ** فأعرضن عني بالخدود النواضر) الشاهد فيه:", options: ["النون ضمير نسوة في محل رفع فاعل", "النون حرف تأنيث لا محل له من الإعراب، والغواني فاعل", "الغواني مفعول به مقدم", "لا شاهد نحويًا في هذا البيت"], correct: 1, explanation: "وصل الفعل (رأى) بنون النسوة مع ذكر الفاعل (الغواني) في نفس الوقت، وهذه النون ليست ضميرًا بل علامة جمع للمؤنث، وهي لغة قليلة." },
+{ category: "شواهد نحوية", text: "بيت (إذا نحن مَتَّرينا ولم تكن ** ... ولتكن في الناس يدركك المراد) الشاهد فيه:", options: ["حذف حرف الجر", "الفصل بين (لم) الجازمة والفعل المجزوم", "تقديم الخبر على المبتدأ", "زيادة حرف العلة"], correct: 1, explanation: "شاهد على جواز الفصل بين الأداة الجازمة (لم) والفعل المجزوم." },
+{ category: "شواهد نحوية", text: "بيت (إنَّ الذي وهو مُثرٍ لا يجود بجوادٍ أو لا يجودُ حُرُّ) الشاهد فيه:", options: ["حذف صلة الموصول", "الفصل بين الاسم الموصول وصلته بجملة الحال", "تقديم الصلة على الموصول", "بناء الموصول على الفتح"], correct: 1, explanation: "فُصل بين الاسم الموصول (الذي) وصلته (لا يجود) بجملة الحال (وهو مُثرٍ)، و(حرّ) خبر إنّ." },
+{ category: "مسائل إعرابية متنوعة", text: "إعراب كلمة (ذات) في جملة (هي ذات قيمة):", options: ["مبتدأ مرفوع", "خبر مرفوع بالضمة", "حال منصوبة", "مفعول به"], correct: 1 },
+{ category: "مسائل إعرابية متنوعة", text: "كلمة (العصا) في (العصا لمن عصى) و(عصى):", options: ["الأولى فعل والثانية اسم", "الأولى اسم (بالألف الواقفة) والثانية فعل", "كلتاهما اسم", "كلتاهما فعل"], correct: 1 },
+{ category: "مسائل إعرابية متنوعة", text: "في جملة (مشيت والطريق)، إعراب (الطريق):", options: ["معطوف على الفاعل", "مفعول معه منصوب بالفتحة", "مفعول به", "حال"], correct: 1, explanation: "الواو هنا واو المعية؛ لأن الطريق لا يمشي، فـ(الطريق) مفعول معه منصوب." },
+{ category: "مسائل إعرابية متنوعة", text: "الفعل المضارع الواقع بعد (أن) الناصبة، كما في (يجب ألّا تُهمل):", options: ["مرفوع", "منصوب", "مجزوم", "مبني"], correct: 1 },
+{ category: "مسائل إعرابية متنوعة", text: "في (كم من طالبٍ كم من طالب)، نوع (كم):", options: ["استفهامية", "خبرية", "تعجبية", "شرطية"], correct: 1, explanation: "طالما جاء حرف الجر (من) بعد (كم) مباشرة فهي خبرية." },
+{ category: "مسائل إعرابية متنوعة", text: "إذا جاء بعد تمييز (كم) اسم معرفة مباشرة (مثل: كم درهمًا مالُك؟)، فإن (كم) تُعرب:", options: ["مفعولًا به", "خبرًا مقدمًا", "مبتدأ", "حالًا"], correct: 1, explanation: "من حالات إعراب (كم) السبع: تُعرب خبرًا مقدمًا إذا جاء بعد تمييزها اسم معرفة." },
+{ category: "مسائل إعرابية متنوعة", text: "إذا جاء بعد تمييز (كم) فعل ناقص (مثل: كم درهمًا كان مالُك)، فإن (كم) تُعرب:", options: ["مبتدأ", "خبرًا في محل نصب لفعل ناسخ", "فاعلًا", "نعتًا"], correct: 1 },
+{ category: "مسائل إعرابية متنوعة", text: "إذا جاء بعد تمييز (كم) فعل لازم لا مفعول له، أو فعل متعدٍّ استوفى مفعوله (مثل: كم سائحًا زار المعرض)، فإن (كم) تُعرب:", options: ["مبتدأ", "مفعولًا به", "فاعلًا", "خبرًا"], correct: 0 },
+{ category: "مسائل إعرابية متنوعة", text: "إذا جاء بعد تمييز (كم) فعل متعدٍّ لم يستوفِ مفعوله (مثل: كم جناحًا زرتَ؟)، فإن (كم) تُعرب:", options: ["مبتدأ", "فاعلًا", "مفعولًا به", "حالًا"], correct: 2 },
+{ category: "مسائل إعرابية متنوعة", text: "إذا جاء بعد (كم) ظرف زمان أو مكان (مثل: كم يومًا سرتَ؟)، فإن (كم) تُعرب:", options: ["ظرفًا", "فاعلًا", "مبتدأ", "مفعولًا مطلقًا"], correct: 0 },
+{ category: "مسائل إعرابية متنوعة", text: "إذا جاء بعد تمييز (كم) لفظ من جنس الفعل الذي بعده (مثل: كم جولةٍ جلتَ؟)، فإن (كم) تُعرب:", options: ["ظرفًا", "مفعولًا مطلقًا", "تمييزًا", "بدلًا"], correct: 1 },
+{ category: "مسائل إعرابية متنوعة", text: "إذا سبق (كم) حرف جر (مثل: بكم جنيهٍ؟)، فإن (كم) تُعرب:", options: ["في محل جر", "في محل رفع", "في محل نصب دائمًا", "لا محل لها من الإعراب"], correct: 0 },
+{ category: "البلاغة: الطباق والتورية والمحسنات", text: "في (يخرجهم من الظلمات إلى النور)، نوع الطباق:", options: ["طباق سلب", "طباق إيجاب", "لا يوجد طباق", "مقابلة"], correct: 1, explanation: "طباق إيجاب؛ لأن الكلمة وعكسها جاءتا من غير أداة نفي." },
+{ category: "البلاغة: الطباق والتورية والمحسنات", text: "كلمة (الجفون) تحتمل معنى جفن العين أو جفن السيف (غمده)؛ فهذا يُعدّ من قبيل:", options: ["الاستعارة", "التورية", "الطباق", "الكناية"], correct: 1 },
+{ category: "البلاغة: الطباق والتورية والمحسنات", text: "القائل: (الشعرُ نَكِدٌ بابُه الشرّ) أو (الشعر شرّ):", options: ["الأصمعي", "ابن قتيبة", "الجاحظ", "سيبويه"], correct: 0, explanation: "قاله الأصمعي، وأورده عنه ابن قتيبة." },
+{ category: "البلاغة: الطباق والتورية والمحسنات", text: "(التعليم في الصغر كالنقش على الحجر) نوع التشبيه فيه:", options: ["تشبيه تمثيلي", "تشبيه مرسل مجمل", "تشبيه بليغ", "تشبيه ضمني"], correct: 1, explanation: "مرسل (لوجود أداة التشبيه)، مجمل (وجه الشبه محذوف يُفهم من السياق، وهو الثبات ودوام الأثر)؛ والمشبه والمشبه به كلاهما مقيد بالجار والمجرور." },
+{ category: "البلاغة: الطباق والتورية والمحسنات", text: "الغرض البلاغي من قول الشاعر (كأنك شمس والملوك كواكبه):", options: ["الذم", "المدح", "الهجاء", "الاعتذار"], correct: 1 },
+{ category: "البلاغة: الطباق والتورية والمحسنات", text: "(غرست في قلبه المحبة) نوع الاستعارة:", options: ["تصريحية", "مكنية", "تمثيلية", "تلميحية"], correct: 1, explanation: "شبّه المحبة بنبات يُغرس، وحذف المشبه به (النبات) وأبقى شيئًا من لوازمه (غرست)." },
+{ category: "البلاغة: الطباق والتورية والمحسنات", text: "(لا عيب فيهم غير أنّ سيوفهم بهنّ فلولٌ من قِراع الكتائب) هذا من قبيل:", options: ["الهجاء الصريح", "المدح الضمني", "الذم الضمني", "الاستعارة التصريحية"], correct: 1, explanation: "المدح الضمني: تأكيد المدح بما يشبه الذم؛ إذ فُهم من العبارة أنهم شجعان أقوياء." },
+{ category: "البلاغة: الطباق والتورية والمحسنات", text: "(أو من كان ميتًا فأحييناه) نوع الاستعارتين فيها من حيث الصراحة:", options: ["مكنيتان", "تصريحيتان", "تمثيليتان", "تلميحيتان"], correct: 1, explanation: "استعار الموت للضلال، والإحياء للهداية، وكلتاهما استعارة تصريحية." },
+{ category: "البلاغة: الطباق والتورية والمحسنات", text: "الاستعارة التي لا يمكن اجتماع طرفيها في شيء واحد؛ لتنافيهما (كاستعارة الموت للضلال) تُسمى:", options: ["استعارة وفاقية", "استعارة عنادية", "استعارة تمثيلية", "استعارة مرشحة"], correct: 1 },
+{ category: "البلاغة: الطباق والتورية والمحسنات", text: "الاستعارة التي يمكن اجتماع طرفيها في شيء واحد؛ لعدم التنافي بينهما (كاجتماع النور مع الهدى) تُسمى:", options: ["استعارة عنادية", "استعارة وفاقية", "استعارة تجريدية", "استعارة مطلقة"], correct: 1 },
+{ category: "البلاغة: الطباق والتورية والمحسنات", text: "(شمّ العرانين) كناية عن:", options: ["الذلة والانكسار", "العزة والشموخ", "الفقر والحاجة", "الجهل والغباء"], correct: 1 },
+{ category: "البلاغة: الطباق والتورية والمحسنات", text: "(اشتعل الرأس شيبًا) نوع الاستعارة الأقرب فيها (وإن جاز غيره):", options: ["استعارة مكنية تبعية", "استعارة تصريحية أصلية", "استعارة تمثيلية", "استعارة عنادية"], correct: 0, explanation: "شبّه بياض الشعر بالنار، والاستعارة هنا وقعت في الفعل (اشتعل) فكانت تبعية، وأغلب الكتب تصنفها مكنية، وإن جاز اعتبارها تصريحية أيضًا بتصوير الشعر الأبيض بالاشتعال." },
+{ category: "البلاغة: الطباق والتورية والمحسنات", text: "(فبشِّرهم بعذاب أليم) نوع الاستعارة:", options: ["استعارة تصريحية أصلية", "استعارة تلميحية", "استعارة مكنية تخييلية", "استعارة مرشحة"], correct: 1, explanation: "استُعملت البشارة (وهي للأخبار المفرحة) في ضدها (الإنذار)، على سبيل الاستهزاء." },
+{ category: "البلاغة: الطباق والتورية والمحسنات", text: "الاستتباع في البلاغة هو:", options: ["حذف جزء من الكلام اعتمادًا على القرينة", "أن يُؤتى بالكلام لغرض (مدح أو ذم) ثم يُستتبع بشيء آخر غير متوقَّع", "تكرار اللفظ لتوكيد المعنى", "الجمع بين الحقيقة والمجاز في كلمة واحدة"], correct: 1, explanation: "مثاله: من يُسأل عن نجاحه في الدكتوراه فيجيب مقتصدًا، ثم يستتبع الجواب بذكر ترقيته وزواجه، فتفوق أخباره حجم السؤال الأصلي." },
+{ category: "الإملاء", text: "الكلمة المكتوبة بشكل صحيح من بين: (نداء) بهمزة بين ألفين، أو الشكل الصحيح البديل:", options: ["الهمزة تقع بين ألفين وهذا صحيح", "لا تقع الهمزة بين ألفين، والصواب أن تُكتب بطريقة أخرى", "تُكتب دائمًا على السطر", "تُحذف الهمزة نهائيًا"], correct: 1, explanation: "الهمزة لا تقع بين ألفين في الرسم الإملائي الصحيح." },
+{ category: "الإملاء", text: "الجملة الصحيحة إملائيًا:", options: ["إتقِ الله واجتهد في عملك", "اتّقِ الله واجتهد في عملك", "attqِ الله واجتهد", "اتقو الله واجتهد"], correct: 1, explanation: "(اتقِ) فعل أمر من الفعل الخماسي (اتّقى)، مبني على حذف حرف العلة، وللمخاطب المذكر تكتب (اتقِ) بكسرة على القاف، وللمخاطبة المؤنثة (اتقي) بإثبات الياء." },
+{ category: "الإملاء", text: "علامة الترقيم المناسبة بعد قول مثل (قال الحكيم):", options: ["الفاصلة", "النقطتان الرأسيتان", "علامة الاستفهام", "الشرطة"], correct: 1 },
+{ category: "الإملاء", text: "علامة الترقيم المناسبة لجملة (ما أجمل الصدق):", options: ["علامة الاستفهام", "علامة التعجب", "الفاصلة المنقوطة", "القوسان"], correct: 1, explanation: "أسلوب تعجب، فتناسبه علامة التعجب." },
+{ category: "معاني المفردات", text: "معنى (الصَّلَف):", options: ["الكرم والسخاء", "التكبر والتجبر", "الحزن والأسى", "الشجاعة والإقدام"], correct: 1 },
+{ category: "معاني المفردات", text: "معنى (ليل دامس) أو (ليل داجٍ):", options: ["شديد البرودة", "شديد السواد أو الظلام", "طويل جدًا", "هادئ ساكن"], correct: 1 },
+{ category: "معاني المفردات", text: "معنى (الحَوْل):", options: ["الشهر", "العام", "الأسبوع", "الفصل"], correct: 1 },
+{ category: "معاني المفردات", text: "معنى (سرمدي):", options: ["مؤقت زائل", "دائم أو أبدي", "قصير سريع", "غامض مبهم"], correct: 1 },
+{ category: "معاني المفردات", text: "معنى (حِسّي):", options: ["معنوي مجرد", "ملموس محسوس", "خيالي وهمي", "قديم بالٍ"], correct: 1 },
+{ category: "معاني المفردات", text: "معنى (الأريحية):", options: ["البخل والتقتير", "الكرم وسخاء النفس والعطاء", "الخوف والجبن", "الغضب والانفعال"], correct: 1 },
+{ category: "معاني المفردات", text: "معنى (لَيِّن) عند وصف الإنسان:", options: ["قاسٍ متصلب", "مرن سهل الطبع", "بخيل ممسك", "جاهل غافل"], correct: 1 },
+{ category: "معاني المفردات", text: "معنى (بريء) بمعنى الشيء الخالص:", options: ["النقي الصافي الطاهر", "الملوث المتسخ", "القديم البالي", "الغامض المبهم"], correct: 0 },
+{ category: "معاني المفردات", text: "معنى (كسول):", options: ["نشيط حازم", "خامل غير نشيط", "شجاع مقدام", "حكيم عاقل"], correct: 1 },
+{ category: "معاني المفردات", text: "معنى (الحصيف):", options: ["الجاهل الغافل", "الحازم الماهر الفطن", "البخيل الممسك", "الخائف المتردد"], correct: 1 },
+{ category: "معاني المفردات", text: "(اليراع) اسم من أسماء:", options: ["السيف", "القلم", "الرمح", "الفرس"], correct: 1 },
+{ category: "معاني المفردات", text: "معنى (مقيت):", options: ["محبوب مرغوب", "مكروه ممقوت", "غريب نادر", "قديم مألوف"], correct: 1 },
+{ category: "معاني المفردات", text: "معنى (دَنِس):", options: ["نظيف طاهر", "متسخ", "جديد لامع", "صلب متين"], correct: 1 },
+{ category: "معاني المفردات", text: "معنى (طريف) بمعنى الشيء الجديد:", options: ["قديم بالٍ مكرر", "نادر أو حديث أو مبتكر", "مكروه مرفوض", "غامض معقد"], correct: 1 },
+{ category: "معاني المفردات", text: "جمع كلمة (غار) بمعنى الكهف:", options: ["أغوِرة وغُرران", "أغوار وغِيران", "غيرات وأغيرة", "غوائر فقط"], correct: 1 },
+{ category: "معاني المفردات", text: "معنى (غارت النجوم):", options: ["أشرقت وظهرت", "اختفى ضوؤها", "تجمعت في السماء", "سقطت على الأرض"], correct: 1 },
+{ category: "معاني المفردات", text: "معنى (غار الماء):", options: ["فار وارتفع", "نزل في الأرض", "تجمد وتصلب", "تبخر واختفى"], correct: 1 },
+{ category: "معاني المفردات", text: "معنى (أرض جرداء):", options: ["خصبة مزروعة", "قاحلة خالية", "جبلية وعرة", "ساحلية رطبة"], correct: 1 },
+{ category: "معاني المفردات", text: "معنى (أفّاك):", options: ["صادق أمين", "كذّاب نمّام", "شجاع مقدام", "كريم سخي"], correct: 1 },
+{ category: "معاني المفردات", text: "معنى (دَمِث الخُلُق):", options: ["سيئ الطباع فظّ", "حسن الخلق سهل الطبع لطيف", "غامض لا يُفهم", "متقلب المزاج"], correct: 1 },
+{ category: "معاني المفردات", text: "معنى (الفرزدق) في أصل اللغة:", options: ["السيف القاطع", "الرغيف أو قطعة العجين", "الحصان السريع", "الطريق الطويل"], correct: 1 },
+{ category: "معاني المفردات", text: "معنى (جرير) في أصل اللغة:", options: ["الحبل المفتول", "النخلة الطويلة", "السحاب الماطر", "الطائر الجارح"], correct: 0 },
+{ category: "الصرف: النسب والتصغير والجموع", text: "الجمع الشاذ لكلمة (مصيبة):", options: ["مصاوب (على القياس)", "مصائب (شاذ عن القياس)", "مصابات", "مصاوين"], correct: 1, explanation: "القياس أن تُجمع على (مصاوب)؛ لأن الواو في المفرد أصلية، لكنها جُمعت شذوذًا على (مصائب)." },
+{ category: "الصرف: النسب والتصغير والجموع", text: "الجمع الشاذ لكلمة (معيشة):", options: ["معايش (شاذ عن القياس)", "معاوش (على القياس)", "معيشات فقط", "معائش فقط بلا خلاف"], correct: 0, explanation: "القياس أن تُجمع على (معايش) بالياء لأنها أصلية في المفرد (معيشة)، وقد جاء الجمع شاذًّا بخلاف ما يُتوقع في بعض الصيغ المشابهة." },
+{ category: "الصرف: النسب والتصغير والجموع", text: "تصغير كلمة (آدم):", options: ["أُوَيدِم", "أُدَيْم", "آدِيم", "أَديمة"], correct: 0, explanation: "لأن أصلها (أأدم)." },
+{ category: "الصرف: النسب والتصغير والجموع", text: "تصغير كلمة (دنانير):", options: ["دُنينير", "دُنانير", "دُنَيْنِر", "دِنَيْنِير"], correct: 0 },
+{ category: "الصرف: النسب والتصغير والجموع", text: "كلمة (هَراوي) جمع (هراوة)، وفيها:", options: ["إعلال", "إبدال؛ لأن أصلها (هراوة) من (هراء)", "قلب مكاني", "حذف"], correct: 1 },
+{ category: "الصرف: النسب والتصغير والجموع", text: "جمع (فرزدق):", options: ["فرازد أو فرازق", "فرازدة", "فراديق", "فرزدقون"], correct: 0 },
+{ category: "الصرف: النسب والتصغير والجموع", text: "تصغير (عندليب):", options: ["عُنيدل", "عُنَيْدِيب", "عَنادِل", "عُنيديل"], correct: 0 },
+{ category: "الصرف: النسب والتصغير والجموع", text: "النسب إلى كلمة (طَيّ) (وياؤها المشددة مسبوقة بحرف واحد):", options: ["طَيِّيّ", "طَوَوِيّ", "طَيَاوِيّ", "طُوَيّ"], correct: 1, explanation: "تُقلب الياء المشددة واوًا، وتُضاف ياء النسب: طَوَوِيّ." },
+{ category: "الصرف: النسب والتصغير والجموع", text: "النسب إلى الاسم المقصور الثلاثي مثل (عصا):", options: ["عَصَوِيّ", "عَصَائِيّ", "عَصِيّ", "عَصَاوِيّ"], correct: 0 },
+{ category: "الصرف: النسب والتصغير والجموع", text: "النسب إلى الاسم المقصور الثلاثي مثل (هدى):", options: ["هُدَوِيّ", "هَدَوِيّ", "هُدَيّ", "هَدَاوِيّ"], correct: 1 },
+{ category: "الصرف: النسب والتصغير والجموع", text: "النسب إلى الاسم المقصور الرباعي الذي ثانيه متحرك، مثل (جَمَزَى):", options: ["جَمَزِيّ (بحذف الألف)", "جَمَزَاوِيّ", "جَمَزِويّ", "جُمَيْزِيّ"], correct: 0 },
+{ category: "الصرف: النسب والتصغير والجموع", text: "النسب إلى الاسم المقصور الرباعي الذي ثانيه ساكن، مثل (حُبلى)، يجوز فيه:", options: ["وجه واحد فقط: حذف الألف", "ثلاثة أوجه: الحذف، والقلب واوًا، والفصل بواو", "قلب الألف ياءً فقط", "لا يجوز النسب إلى هذا النوع"], correct: 1, explanation: "يجوز: حُبْلِيّ (بالحذف)، أو حُبْلَوِيّ (بقلب الألف واوًا)، أو حُبْلاوِيّ (بالفصل بواو بين الألف وياء النسب)." },
+{ category: "الصرف: النسب والتصغير والجموع", text: "الاسم المقصور الذي ألفه رابعة أصلية، مثل (مرمى)، عند النسب إليه:", options: ["يُنسب بوجه واحد فقط", "له نفس أوجه النسب الثلاثة للرباعي ساكن الثاني (الحذف والقلب والفصل)", "لا يجوز نسبه إطلاقًا", "يُحذف منه حرفان معًا"], correct: 1 },
+{ category: "العروض والقافية", text: "الوتد المجموع في العروض يتكون من:", options: ["حرفين ساكنين", "حرفين متحركين وثالث ساكن", "ثلاثة أحرف متحركة", "حرف متحرك وحرفين ساكنين"], correct: 1, explanation: "مثل كلمة (نَعَمْ) أو (غَزَةْ)." },
+{ category: "العروض والقافية", text: "الوتد المفروق في العروض يتكون من:", options: ["حرفين متحركين وسطهما ساكن", "حرفين متحركين متتاليين", "ثلاثة أحرف ساكنة", "حرف واحد متحرك"], correct: 0, explanation: "مثل كلمة (نصر) أو (مات)." },
+{ category: "العروض والقافية", text: "السبب الخفيف في العروض:", options: ["حركتان متتاليتان", "حركة وسكون", "أربع حركات وسكون", "ثلاث حركات وسكون"], correct: 1 },
+{ category: "العروض والقافية", text: "السبب الثقيل في العروض:", options: ["حركة وسكون", "حركتان متتاليتان", "حرفان ساكنان", "ثلاث حركات"], correct: 1 },
+{ category: "العروض والقافية", text: "الفاصلة الصغرى في العروض:", options: ["حركتان وسكون", "ثلاث حركات وسكون", "أربع حركات وسكون", "خمس حركات وسكون"], correct: 1 },
+{ category: "العروض والقافية", text: "الفاصلة الكبرى في العروض:", options: ["ثلاث حركات وسكون", "أربع حركات وسكون", "حركتان وسكون", "خمس حركات وسكون"], correct: 1, explanation: "مثال: (لم أرَ على ظهر جبلٍ سمكة)." },
+{ category: "العروض والقافية", text: "واضع علم العروض:", options: ["سيبويه", "الخليل بن أحمد الفراهيدي", "الأخفش", "ابن جني"], correct: 1 },
+{ category: "العروض والقافية", text: "البحر الذي أضافه الأخفش (تلميذ الخليل) إلى بحور الشعر:", options: ["الطويل", "الكامل", "المتدارك (الخبب)", "البسيط"], correct: 2 },
+{ category: "العروض والقافية", text: "عدد بحور الشعر العربي بعد إضافة الأخفش:", options: ["14 بحرًا", "15 بحرًا", "16 بحرًا", "18 بحرًا"], correct: 2, explanation: "وضع الخليل بن أحمد 15 بحرًا، وأضاف تلميذه الأخفش بحر المتدارك، فأصبحت 16 بحرًا." },
+{ category: "العروض والقافية", text: "تفعيلات بحر الطويل:", options: ["فعولن مفاعيلن فعولن مفاعلن", "فاعلاتن فاعلن فاعلاتن", "مستفعلن فاعلن مستفعلن فاعلن", "متفاعلن متفاعلن"], correct: 0, explanation: "كما في بيت صفي الدين الحلي: (طويلٌ له دون البحور فضائله)." },
+{ category: "العروض والقافية", text: "تفعيلات بحر المديد:", options: ["فعولن مفاعيلن", "فاعلاتن فاعلن فاعلاتن", "مستفعلن فاعلن مستفعلن فاعلن", "مفاعلتن مفاعلتن"], correct: 1, explanation: "كما في: (مديدُ الشعر عندي صفاتُ)." },
+{ category: "العروض والقافية", text: "تفعيلات بحر البسيط:", options: ["فعولن مفاعيلن", "فاعلاتن فاعلن", "مستفعلن فاعلن مستفعلن فاعلن", "متفاعلن مستفعلن"], correct: 2, explanation: "كما في: (إنّ البسيط لديه يُبسط الأمل)." },
+{ category: "تطبيقات شعرية", text: "بيت امرئ القيس (مِكَرٍّ مِفَرٍّ مُقبلٍ مُدبرٍ معًا ** كجلمود صخرٍ حطّه السيلُ من عَلِ) يصف فيه الشاعر:", options: ["الناقة في بطء سيرها", "الفرس في سرعته وقوته وقت الكرّ والفرّ", "السيف في قطعه", "الصحراء في اتساعها"], correct: 1 },
+{ category: "السيرة النبوية", text: "الصحابي الذي حظي برداء النبي ﷺ (البُردة) وسُمّيت قصيدته باسمها:", options: ["حسان بن ثابت", "كعب بن زهير", "جرير بن عبد الله", "أنس بن مالك"], correct: 1 },
+{ category: "السيرة النبوية", text: "الصحابي الذي ألقى له النبي ﷺ رداءه ليجلس عليه:", options: ["كعب بن زهير", "أنس بن مالك", "جرير بن عبد الله", "حسان بن ثابت"], correct: 2 },
+{ category: "السيرة النبوية", text: "خادم النبي ﷺ المعروف:", options: ["جرير بن عبد الله", "كعب بن زهير", "أنس بن مالك", "بلال بن رباح"], correct: 2 },
+{ category: "السيرة النبوية", text: "الشاعر الذي كان يحبه الرسول ﷺ، وعُرف بالدفاع عنه بشعره:", options: ["كعب بن زهير", "حسان بن ثابت", "جرير بن عبد الله", "أنس بن مالك"], correct: 1 },
+{ category: "الفصاحة", text: "في عبارة (الحمد لله العلي الأجلّ)، وقع فيها عيب من عيوب الفصاحة هو:", options: ["التنافر", "التعقيد", "مخالفة القياس الصرفي", "غرابة الاستعمال"], correct: 2, explanation: "خالف الشاعر أو الكاتب القياس الصرفي، وهذا من عيوب الفصاحة." },
+{ category: "مسائل نحوية متنوعة", text: "الخبر الابتدائي هو الخبر الذي:", options: ["يحتوي على مؤكد واحد", "يحتوي على أكثر من مؤكد", "لا يحتوي على أي مؤكدات", "يُوجَّه لمنكر الخبر"], correct: 2 },
+{ category: "مسائل نحوية متنوعة", text: "الخبر الطلبي هو الخبر الذي يُوجَّه للمخاطب:", options: ["المصدِّق تمامًا بلا شك، وليس فيه مؤكدات", "المتردد الشاك قليلًا، ويحتوي على مؤكد واحد", "المنكر تمامًا، ويحتوي على أكثر من مؤكد", "لا علاقة له بحال المخاطب"], correct: 1 },
+{ category: "مسائل نحوية متنوعة", text: "الخبر الإنكاري هو الخبر الذي يُوجَّه للمخاطب:", options: ["المصدِّق", "المتردد قليلًا", "المنكر الشاكّ تمامًا، ويحتوي على أكثر من مؤكد", "غير المبالي بالخبر"], correct: 2 }
+];
+
+let current = 0;
+let answers = new Array(questions.length).fill(null);
+let submitted = false;
+let selectedMinutes = 30;
+let timeLeftSeconds = 30 * 60;
+let timerInterval = null;
+let examStartTime = null;
+
+function updateTimeDisplay() {
+  const val = document.getElementById('timeSlider').value;
+  selectedMinutes = parseInt(val);
+  document.getElementById('timeDisplay').textContent = `${val} دقيقة`;
+  document.querySelectorAll('.timer-preset').forEach(b => b.classList.remove('active'));
+}
+
+function setPreset(mins) {
+  selectedMinutes = mins;
+  document.getElementById('timeSlider').value = mins;
+  document.getElementById('timeDisplay').textContent = `${mins} دقيقة`;
+  document.querySelectorAll('.timer-preset').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+}
+
+function buildCatSummary() {
+  const cats = {};
+  questions.forEach(q => { cats[q.category] = (cats[q.category]||0)+1; });
+  const wrap = document.getElementById('catSummary');
+  wrap.innerHTML = '';
+  Object.keys(cats).forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'cat-summary-item';
+    div.innerHTML = `<span>${c}</span><span class="n">${cats[c]}</span>`;
+    wrap.appendChild(div);
+  });
+}
+buildCatSummary();
+
+function startExam() {
+  timeLeftSeconds = selectedMinutes * 60;
+  examStartTime = Date.now();
+  document.getElementById('startView').style.display = 'none';
+  document.getElementById('examView').style.display = 'block';
+  renderQuestion();
+  startTimer();
+}
+
+function startTimer() {
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    timeLeftSeconds--;
+    updateTimerDisplay();
+    if (timeLeftSeconds <= 0) {
+      clearInterval(timerInterval);
+      document.getElementById('timeupBanner').style.display = 'block';
+      submitExam(true);
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timeLeftSeconds / 60);
+  const s = timeLeftSeconds % 60;
+  const el = document.getElementById('timeLeftDisplay');
+  el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  el.classList.toggle('urgent', timeLeftSeconds <= 60);
+}
+
+function renderQuestion() {
+  const q = questions[current];
+  document.getElementById('progressBar').style.width = ((current+1)/questions.length*100) + '%';
+  document.getElementById('qCounter').textContent = `السؤال ${current+1} من ${questions.length}`;
+  document.getElementById('qCategory').textContent = q.category;
+  document.getElementById('qText').textContent = q.text;
+
+  const optsDiv = document.getElementById('qOptions');
+  optsDiv.innerHTML = '';
+  const letters = ['أ','ب','ج','د'];
+  const answered = answers[current] !== null;
+
+  q.options.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    if (answered) {
+      if (idx === q.correct) btn.classList.add('correct-answer');
+      else if (idx === answers[current]) btn.classList.add('wrong-answer');
+    }
+    let iconHtml = '';
+    if (answered && idx === q.correct) iconHtml = '<span class="result-icon">✓</span>';
+    else if (answered && idx === answers[current]) iconHtml = '<span class="result-icon">✗</span>';
+    btn.innerHTML = `<span class="opt-letter">${letters[idx]}</span> <span class="opt-text">${opt}</span> ${iconHtml}`;
+    btn.onclick = () => selectAnswer(idx);
+    optsDiv.appendChild(btn);
+  });
+
+  document.getElementById('prevBtn').disabled = current === 0;
+  document.getElementById('nextBtn').disabled = current === questions.length - 1;
+  document.getElementById('submitBtn').style.display = current === questions.length - 1 ? 'block' : 'none';
+
+  const feedback = document.getElementById('instantFeedback');
+  if (answered) {
+    const isCorrect = answers[current] === q.correct;
+    feedback.style.display = 'block';
+    feedback.className = 'instant-feedback ' + (isCorrect ? 'correct' : 'wrong');
+    feedback.textContent = isCorrect ? '✓ إجابة صحيحة!' : `✗ إجابة خاطئة — الصحيحة هي: ${letters[q.correct]}) ${q.options[q.correct]}`;
+  } else {
+    feedback.style.display = 'none';
+  }
+
+  const explainBtn = document.getElementById('explainBtn');
+  const explainBox = document.getElementById('explanationBox');
+  explainBox.style.display = 'none';
+  explainBtn.textContent = '💡 عرض شرح الإجابة';
+  explainBtn.style.display = answered ? 'block' : 'none';
+}
+
+function selectAnswer(idx) {
+  if (submitted || answers[current] !== null) return;
+  answers[current] = idx;
+  renderQuestion();
+}
+
+function nextQuestion() { if (current < questions.length - 1) { current++; renderQuestion(); } }
+function prevQuestion() { if (current > 0) { current--; renderQuestion(); } }
+
+function toggleExplanation() {
+  const q = questions[current];
+  const box = document.getElementById('explanationBox');
+  const btn = document.getElementById('explainBtn');
+  if (box.style.display === 'block') {
+    box.style.display = 'none';
+    btn.textContent = '💡 عرض شرح الإجابة';
+  } else {
+    const isCorrect = answers[current] === q.correct;
+    box.className = 'explanation-box ' + (isCorrect ? 'correct' : 'wrong');
+    box.innerHTML = `<span class="verdict">${isCorrect ? '✓ إجابة صحيحة' : '✗ إجابة خاطئة'}</span>${q.explanation}`;
+    box.style.display = 'block';
+    btn.textContent = '💡 إخفاء الشرح';
+  }
+}
+
+function submitExam(byTimeout) {
+  if (submitted) return;
+  submitted = true;
+  clearInterval(timerInterval);
+  let score = 0;
+  answers.forEach((a, i) => { if (a === questions[i].correct) score++; });
+  const pct = (score / questions.length * 100).toFixed(1);
+
+  document.getElementById('examView').style.display = 'none';
+  document.getElementById('resultView').style.display = 'block';
+
+  document.getElementById('resultEmoji').textContent = pct >= 80 ? '🎉' : pct >= 60 ? '👍' : '📚';
+  document.getElementById('resultScore').textContent = `${score} من ${questions.length} إجابة صحيحة`;
+  document.getElementById('resultPct').textContent = `${pct}%`;
+  document.getElementById('resultMsg').textContent = pct >= 80 ? '🌟 ممتاز! أنت متفوق' : pct >= 60 ? '✓ جيد جداً، استمر في المذاكرة' : '📖 يتطلب مزيداً من المراجعة';
+
+  const elapsedSec = Math.round((Date.now() - examStartTime) / 1000);
+  const em = Math.floor(elapsedSec/60), es = elapsedSec%60;
+  document.getElementById('resultTime').textContent = byTimeout ? `⏰ انتهى الاختبار بانتهاء الوقت المحدد (${selectedMinutes} دقيقة)` : `⏱ الوقت المستغرق: ${em} دقيقة و${es} ثانية`;
+
+  const circumference = 352;
+  const offset = circumference - (pct / 100) * circumference;
+  const ring = document.getElementById('ringFill');
+  setTimeout(() => { ring.style.transition = 'stroke-dashoffset 1s ease'; ring.style.strokeDashoffset = offset; }, 100);
+  document.getElementById('resultRingValue').textContent = pct + '%';
+
+  buildCategoryBreakdown();
+  buildReview();
+}
+
+function buildCategoryBreakdown() {
+  const cats = {};
+  questions.forEach((q, i) => {
+    if (!cats[q.category]) cats[q.category] = { correct: 0, total: 0 };
+    cats[q.category].total++;
+    if (answers[i] === q.correct) cats[q.category].correct++;
+  });
+  const wrap = document.getElementById('catBreakdown');
+  wrap.innerHTML = '';
+  Object.keys(cats).forEach(cat => {
+    const c = cats[cat];
+    const catPct = (c.correct / c.total * 100).toFixed(0);
+    const row = document.createElement('div');
+    row.className = 'cat-row';
+    row.innerHTML = `
+      <div class="cat-row-top"><span>${cat}</span><span class="cat-score">${c.correct}/${c.total}</span></div>
+      <div class="cat-bar-wrap"><div class="cat-bar-fill" style="width:${catPct}%"></div></div>
+    `;
+    wrap.appendChild(row);
+  });
+}
+
+function buildReview() {
+  const letters = ['أ','ب','ج','د'];
+  const list = document.getElementById('reviewList');
+  list.innerHTML = '';
+  questions.forEach((q, i) => {
+    const userAns = answers[i];
+    const isCorrect = userAns === q.correct;
+    const item = document.createElement('div');
+    item.className = 'review-item';
+    item.innerHTML = `
+      <div class="q-num">السؤال ${i+1} — ${q.category}</div>
+      <div class="q-text">${q.text}</div>
+      <div class="ans-line ${isCorrect ? 'correct' : 'wrong'}">
+        إجابتك: ${userAns !== null ? letters[userAns] + ') ' + q.options[userAns] : 'لم تتم الإجابة'} ${isCorrect ? '✓' : '✗'}
+      </div>
+      ${!isCorrect ? `<div class="ans-line correct">الإجابة الصحيحة: ${letters[q.correct]}) ${q.options[q.correct]}</div>` : ''}
+      <div class="explain-line">${q.explanation}</div>
+    `;
+    list.appendChild(item);
+  });
+}
+
+function toggleReview() {
+  const list = document.getElementById('reviewList');
+  list.style.display = list.style.display === 'block' ? 'none' : 'block';
+}
+
+
+function goHome() {
+  clearInterval(timerInterval);
+  current = 0;
+  answers = new Array(questions.length).fill(null);
+  submitted = false;
+  document.getElementById('startView').style.display = 'block';
+  document.getElementById('examView').style.display = 'none';
+  document.getElementById('resultView').style.display = 'none';
+  document.getElementById('reviewList').style.display = 'none';
+  document.getElementById('timeupBanner').style.display = 'none';
+}
+</script>
+</body>
+</html>
